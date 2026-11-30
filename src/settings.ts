@@ -1,5 +1,5 @@
-import { PluginSettingTab, type SettingDefinitionItem } from 'obsidian';
-import { sponsorsSettingItems } from './license/github-obsidian';
+import { PluginSettingTab, type SettingDefinitionItem, type Setting } from 'obsidian';
+import { sponsorsSettingItems, proNoticeKind, renderProValueCard } from './license/github-obsidian';
 import { ZIM_RULES, type ZimRules, type ZimSource } from './core/index';
 import { PRO_UI } from './pro';
 import type ZimNotebookImportPlugin from './main';
@@ -27,6 +27,7 @@ export class ZimNotebookImportSettingTab extends PluginSettingTab {
 
 	productSettingDefinitions(): SettingDefinitionItem[] {
 		return [
+			{ name: 'Pro catalog value', visible: () => !this.importer.pro || proNoticeKind(this.importer.pro) === 'pitch', render: (setting: Setting) => { setting.settingEl.empty(); renderProValueCard(setting.settingEl, { pluginId: 'zim-notebook-import', surface: 'settings', detail: PRO_UI.proSummary }); } },
 			{ name: 'Source files', desc: 'Use the import command to choose a folder of Zim .txt pages in this vault. The source files stay in that folder.' },
 			...(this.importer.pro ? sponsorsSettingItems(this.importer.pro, PRO_UI) : []),
 		];

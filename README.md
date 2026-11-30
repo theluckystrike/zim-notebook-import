@@ -96,7 +96,7 @@ The core features are free. Pro features need a GitHub Sponsors sponsorship of t
 
 [One payment turns on Pro in every NoteMods plugin](https://notemods.com/pro/).
 
-GitHub handles the payment. Sponsor at https://github.com/sponsors/theluckystrike?frequency=one-time&metadata_source=zim-notebook-import. You need no account for the free features. Pro needs the GitHub account that sponsors.
+GitHub handles the payment. Sponsor at https://notemods.com/pro/go?p=zim-notebook-import&s=readme. You need no account for the free features. Pro needs the GitHub account that sponsors.
 
 Imported text can contain HTML or remote image links. If you open that text or the report in a rendered view, Obsidian can request those remote resources. Review untrusted source text before you open the result.
 
