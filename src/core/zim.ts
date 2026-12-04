@@ -7,7 +7,7 @@ export interface ZimPlan { notes: ZimNote[]; issues: ZimIssue[]; conflicts: stri
 export const ZIM_RULES: ZimRules = { folders: 'tree', names: 'spaces' };
 const key = (s: string) => s.normalize('NFC').toLowerCase();
 export function validZimPath(path: string): boolean {
-	return path.length > 0 && path.split('/').every((p) => p !== '' && p !== '.' && p !== '..' && !/[\\:*?"<>|#[\]]/.test(p) && ![...p].some((c) => c.charCodeAt(0) < 32) && !/[. ]$/.test(p) && !/^(con|prn|aux|nul|com[1-9]|lpt[1-9])(\.|$)/i.test(p));
+	return typeof path === 'string' && path.length > 0 && path.split('/').every((p) => p !== '' && p !== '.' && p !== '..' && !/[\\:*?"<>|#[\]]/.test(p) && ![...p].some((c) => c.charCodeAt(0) < 32) && !/[. ]$/.test(p) && !/^(con|prn|aux|nul|com[1-9]|lpt[1-9])(\.|$)/i.test(p));
 }
 /** Zim checkbox bullets and the task status that each one becomes. Zim `[x]` means dismissed, so it does not become a done task. */
 const CHECKBOX: Record<string, string> = { ' ': ' ', '*': 'x', x: 'c', '>': '>', '<': '<' };
@@ -75,13 +75,16 @@ function convert(source: ZimSource, page: string, paths: Map<string, string>, in
 		if (end >= 0 && lines[0] === 'Content-Type: text/x-zim-wiki' && lines.slice(0, end).some((h) => /^Wiki-Format: zim 0\.[456]$/.test(h))) {
 			for (const [index, header] of lines.slice(0, end).entries()) {
 				const date = /^Creation-Date:\s*(.+)$/.exec(header);
-				if (date) properties.zim_created = date[1]!;
+				if (date) {
+					const value = date[1]!.trim();
+					if (value) properties.zim_created = value;
+				}
 				else if (!/^(Content-Type|Wiki-Format):/.test(header)) { report(index, 'header', header); unknownHeaders.push(header); }
 			}
 			start = end + 1;
 		} else {
 			report(0, 'format', 'Unsupported or incomplete Zim header; page retained verbatim.');
-			return { body: source.text, properties };
+			return { body: lines.join('\n'), properties };
 		}
 	}
 	const out: string[] = unknownHeaders.length ? [...unknownHeaders, ''] : [];

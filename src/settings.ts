@@ -9,13 +9,15 @@ export interface ImportSnapshot { source: string; destination: string; pages: Zi
 export interface ZimNotebookImportSettings { saved: SavedImport | null; snapshot: ImportSnapshot | null }
 export const DEFAULT_SETTINGS: ZimNotebookImportSettings = { saved: null, snapshot: null };
 export function normalizeSettings(input: unknown): ZimNotebookImportSettings {
-	if (!input || typeof input !== 'object') return { ...DEFAULT_SETTINGS };
+	if (!input || typeof input !== 'object' || Array.isArray(input)) return { ...DEFAULT_SETTINGS };
 	const s = input as Partial<ZimNotebookImportSettings>;
-	const saved = s.saved && typeof s.saved.source === 'string' && typeof s.saved.destination === 'string' ? {
+	const saved = s.saved && typeof s.saved === 'object' && !Array.isArray(s.saved) && typeof s.saved.source === 'string' && typeof s.saved.destination === 'string' ? {
 		source: s.saved.source, destination: s.saved.destination,
 		rules: { folders: s.saved.rules?.folders === 'flat' ? 'flat' as const : 'tree' as const, names: s.saved.rules?.names === 'hyphens' ? 'hyphens' as const : ZIM_RULES.names },
 	} : null;
-	const snapshot = s.snapshot && typeof s.snapshot.source === 'string' && typeof s.snapshot.destination === 'string' && Array.isArray(s.snapshot.pages) && s.snapshot.pages.every((p) => p && typeof p.path === 'string' && typeof p.text === 'string') ? s.snapshot : null;
+	const snapshot = s.snapshot && typeof s.snapshot === 'object' && !Array.isArray(s.snapshot) && typeof s.snapshot.source === 'string' && typeof s.snapshot.destination === 'string' && Array.isArray(s.snapshot.pages) && s.snapshot.pages.every((p) => p && typeof p.path === 'string' && typeof p.text === 'string')
+		? { source: s.snapshot.source, destination: s.snapshot.destination, pages: s.snapshot.pages.map((p) => ({ path: p.path, text: p.text })) }
+		: null;
 	return { saved, snapshot };
 }
 export class ZimNotebookImportSettingTab extends PluginSettingTab {

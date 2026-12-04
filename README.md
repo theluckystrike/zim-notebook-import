@@ -90,6 +90,17 @@ No. This accepts Zim Desktop Wiki text pages. Offline web archives with a `.zim`
 
 The output is Markdown with YAML properties and vault links. You can read and edit those notes without this plugin. Keep the original notebook until you finish checking the result.
 
+## NoteMods Pro
+
+One sponsorship activates Pro in this plugin and across every NoteMods plugin. The current lifetime price is [$29 once](https://github.com/sponsors/theluckystrike/sponsorships?tier_id=690565&frequency=one-time&metadata_source=zim-notebook-import) or [$9 a month](https://github.com/sponsors/theluckystrike/sponsorships?tier_id=690564&frequency=recurring&metadata_source=zim-notebook-import) on GitHub Sponsors, before the next lifetime tier moves to $49 and then $79.
+
+| Plan | Price | Included |
+| --- | --- | --- |
+| Free | $0 | Core features with no account required |
+| NoteMods Pro | $29 once or $9 a month | Saved import rules and source comparison across all NoteMods plugins |
+
+Explore the [NoteMods starter vault](https://notemods.com/starter-vault/), browse [free NoteMods tools](https://notemods.com/tools/), or use the [quick install guide](https://notemods.com/install-now/) to get set up in minutes.
+
 ## Payment, account and network
 
 The core features are free. Pro features need a GitHub Sponsors sponsorship of theluckystrike: $9 a month or more, or $29 once. A total payment of $29 meets the payment requirement for Pro without further payment. Sign-in and the checks below still apply. Your notes stay readable and editable with or without Pro.

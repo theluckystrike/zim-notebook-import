@@ -29,7 +29,7 @@ export default class ZimNotebookImportPlugin extends Plugin {
 		this.app.workspace.onLayoutReady(() => {
 			if (this.stopped) return;
 			void pro.refresh();
-			this.registerInterval(window.setInterval(() => void pro.refresh(), 6 * 60 * 60 * 1000));
+			this.registerInterval(window.setInterval(() => { if (!this.stopped) void pro.refresh(); }, 6 * 60 * 60 * 1000));
 		});
 	}
 	onunload(): void {
@@ -49,6 +49,7 @@ export default class ZimNotebookImportPlugin extends Plugin {
 		if (!(folder instanceof TFolder)) throw new Error('Select an existing source folder in this vault.');
 		const sources: ZimSource[] = [];
 		for (const f of this.app.vault.getFiles().filter((f) => f.path.startsWith(source + '/')).sort((a, b) => a.path < b.path ? -1 : a.path > b.path ? 1 : 0)) {
+			if (this.stopped) throw new Error('The importer is disabled.');
 			sources.push({ path: f.path, text: f.extension.toLowerCase() === 'txt' ? await this.app.vault.read(f) : '' });
 		}
 		return sources;
@@ -121,7 +122,9 @@ export default class ZimNotebookImportPlugin extends Plugin {
 		finally { this.busy = false; }
 	}
 	private async ensureFolder(path: string): Promise<void> {
-		const parts = normalizePath(path).split('/');
+		const normalized = normalizePath(path);
+		if (!normalized || normalized === '/') return;
+		const parts = normalized.split('/');
 		for (let n = 1; n <= parts.length; n++) {
 			const folder = normalizePath(parts.slice(0, n).join('/'));
 			const found = this.app.vault.getAbstractFileByPath(folder);

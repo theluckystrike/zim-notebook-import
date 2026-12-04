@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { App } from 'obsidian-test-mocks/obsidian';
-import { compareZimSources, planZimImport, resolveZimLink } from '../src/core/index';
+import { compareZimSources, planZimImport, resolveZimLink, validZimPath } from '../src/core/index';
 import ZimNotebookImportPlugin from '../src/main';
 import { bindPro, isPro, resetPro, SPONSORS } from '../src/pro';
 import { normalizeSettings } from '../src/settings';
@@ -117,5 +117,23 @@ describe('source preservation and path conflicts', () => {
 		expect(prepared.plan.conflicts).toContain('A file blocks the destination folder: Block');
 		await expect(plugin.writeImport(prepared)).rejects.toThrow('blocks the destination');
 		expect(await app.vault.read(app.vault.getAbstractFileByPath('Block') as never)).toBe('keep');
+	});
+	it('handles UTF-8 BOM, CRLF, and trailing whitespace in headers and unsupported formats', () => {
+		const valid = planZimImport([{ path: 'Source/Bom.txt', text: '\uFEFFContent-Type: text/x-zim-wiki\r\nWiki-Format: zim 0.6\r\nCreation-Date: 2020-05-02   \r\n\r\n====== Title ======\r\nBody' }], 'Source', 'Output');
+		expect(valid.notes[0]!.properties.zim_created).toBe('2020-05-02');
+		expect(valid.notes[0]!.body).toBe('# Title\nBody');
+		const unsupported = planZimImport([{ path: 'Source/Old.txt', text: '\uFEFFContent-Type: text/x-zim-wiki\r\nWiki-Format: zim 0.3\r\n\r\nRaw' }], 'Source', 'Output');
+		expect(unsupported.notes[0]!.body).toBe('Content-Type: text/x-zim-wiki\nWiki-Format: zim 0.3\n\nRaw');
+		expect(unsupported.issues[0]!.kind).toBe('format');
+	});
+	it('guards non-string paths, array settings, and unloading during readSource', async () => {
+		expect(validZimPath(null as unknown as string)).toBe(false);
+		expect(validZimPath(undefined as unknown as string)).toBe(false);
+		expect(normalizeSettings([])).toEqual({ saved: null, snapshot: null });
+		const cleaned = normalizeSettings({ saved: null, snapshot: { source: 'S', destination: 'D', pages: [{ path: 'S/a.txt', text: 'x', extra: 1 }] } });
+		expect(cleaned.snapshot).toEqual({ source: 'S', destination: 'D', pages: [{ path: 'S/a.txt', text: 'x' }] });
+		const { plugin } = fixture();
+		plugin.onunload();
+		await expect(plugin.readSource('Source')).rejects.toThrow('disabled');
 	});
 });
